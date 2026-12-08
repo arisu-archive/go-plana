@@ -1,0 +1,85 @@
+name: Bump Dependencies
+
+on:
+  workflow_dispatch:
+    inputs:
+      flatbuffers_version:
+        description: "Exact plana-flatbuffers release tag (e.g. v0.19.0)"
+        type: string
+        required: true
+      protos_version:
+        description: "Exact plana-protos release tag (e.g. v1.9.1)"
+        type: string
+        required: true
+
+concurrency:
+  group: bump-deps
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate version inputs
+        env:
+          FLATBUFFERS_VERSION: ${{ inputs.flatbuffers_version }}
+          PROTOS_VERSION: ${{ inputs.protos_version }}
+        run: |
+          set -euo pipefail
+          tag_regex='^v[0-9]+\.[0-9]+\.[0-9]+$'
+          if [[ ! "${FLATBUFFERS_VERSION}" =~ ${tag_regex} ]]; then
+            echo "::error::Invalid flatbuffers_version: ${FLATBUFFERS_VERSION} (expected ${tag_regex})"
+            exit 1
+          fi
+          if [[ ! "${PROTOS_VERSION}" =~ ${tag_regex} ]]; then
+            echo "::error::Invalid protos_version: ${PROTOS_VERSION} (expected ${tag_regex})"
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+
+      - name: Bump dependencies and verify build
+        env:
+          GOPRIVATE: github.com/arisu-archive
+          FLATBUFFERS_VERSION: ${{ inputs.flatbuffers_version }}
+          PROTOS_VERSION: ${{ inputs.protos_version }}
+        run: |
+          set -euo pipefail
+          go get \
+            "github.com/arisu-archive/plana-flatbuffers@${FLATBUFFERS_VERSION}" \
+            "github.com/arisu-archive/plana-protos@${PROTOS_VERSION}"
+          go mod tidy
+          go build ./...
+
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_CHAIN_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_CHAIN_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+
+      - name: Create pull request
+        uses: peter-evans/create-pull-request@v8.1.1
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          branch: chore/bump-deps-${{ inputs.flatbuffers_version }}-${{ inputs.protos_version }}
+          base: master
+          title: "fix(deps): bump plana-flatbuffers to ${{ inputs.flatbuffers_version }} and plana-protos to ${{ inputs.protos_version }}"
+          commit-message: "fix(deps): bump plana-flatbuffers to ${{ inputs.flatbuffers_version }} and plana-protos to ${{ inputs.protos_version }}"
+          add-paths: |
+            go.mod
+            go.sum
+          delete-branch: true
