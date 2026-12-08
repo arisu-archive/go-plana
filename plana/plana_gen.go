@@ -3,7 +3,7 @@
 package plana
 
 const (
-	Version              = "1.74.471552"
+	Version              = "1.75.479435"
 	defaultBundleVersion = "zomfchulg8"
 	defaultGatewayURL    = "https://prod-gateway.bluearchiveyostar.com:5100/api/"
 	defaultGameURL       = "https://prod-game.bluearchiveyostar.com:5000/api/"
