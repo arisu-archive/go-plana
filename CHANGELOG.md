@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.5](https://github.com/arisu-archive/go-plana/compare/v1.5.4...v1.5.5) (2026-12-13)
+
+
+### Continuous Integration
+
+* add bump-deps workflow, App token, and fix release-please package name ([#45](https://github.com/arisu-archive/go-plana/issues/45)) ([cd27c35](https://github.com/arisu-archive/go-plana/commit/cd27c353bf7afa052974e19903fd119dd674a8e8))
+
 ## [1.5.4](https://github.com/arisu-archive/go-plana/compare/v1.5.3...v1.5.4) (2026-11-10)
 
 
