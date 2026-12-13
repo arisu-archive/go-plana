@@ -9,6 +9,9 @@ on:
       protos_version:
         type: string
         required: true
+      encoder_version:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -19,11 +22,12 @@ jobs:
     env:
       FB: ${{ inputs.flatbuffers_version }}
       PR: ${{ inputs.protos_version }}
+      ENC: ${{ inputs.encoder_version }}
     steps:
       - name: Validate inputs
         run: |
           re='^v[0-9]+\.[0-9]+\.[0-9]+$'
-          [[ "$FB" =~ $re && "$PR" =~ $re ]] || { echo "Expected vX.Y.Z tags" >&2; exit 1; }
+          [[ "$FB" =~ $re && "$PR" =~ $re && "$ENC" =~ $re ]] || { echo "Expected vX.Y.Z tags" >&2; exit 1; }
       - uses: actions/checkout@v6
       - uses: actions/setup-go@v7
         with:
@@ -31,7 +35,7 @@ jobs:
       - name: Update dependencies
         run: |
           export GOPRIVATE=github.com/arisu-archive
-          go get "github.com/arisu-archive/plana-flatbuffers@${FB}" "github.com/arisu-archive/plana-protos@${PR}"
+          go get "github.com/arisu-archive/plana-flatbuffers@${FB}" "github.com/arisu-archive/plana-protos@${PR}" "github.com/arisu-archive/protocol-encoder-go/v2@${ENC}"
           go mod tidy
           go build ./...
       - id: app-token
@@ -44,6 +48,7 @@ jobs:
       - uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ steps.app-token.outputs.token }}
-          branch: chore/bump-deps-${{ env.FB }}-${{ env.PR }}
-          commit-message: "fix(deps): bump plana-flatbuffers to ${{ env.FB }} and plana-protos to ${{ env.PR }}"
-          title: "fix(deps): bump plana-flatbuffers to ${{ env.FB }} and plana-protos to ${{ env.PR }}"
+          branch: chore/bump-deps-${{ env.FB }}-${{ env.PR }}-${{ env.ENC }}
+          delete-branch: true
+          commit-message: "fix(deps): bump plana-flatbuffers to ${{ env.FB }}, plana-protos to ${{ env.PR }}, and protocol-encoder-go to ${{ env.ENC }}"
+          title: "fix(deps): bump plana-flatbuffers to ${{ env.FB }}, plana-protos to ${{ env.PR }}, and protocol-encoder-go to ${{ env.ENC }}"
