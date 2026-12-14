@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.5.6](https://github.com/arisu-archive/go-plana/compare/v1.5.5...v1.5.6) (2026-12-14)
+
+
+### Bug Fixes
+
+* update generated game defaults ([#44](https://github.com/arisu-archive/go-plana/issues/44)) ([359f3e9](https://github.com/arisu-archive/go-plana/commit/359f3e9d9b15339c3eda28e28b63f35cfe4b2204))
+
+
+### Continuous Integration
+
+* add encoder_version input to bump-deps workflow ([#47](https://github.com/arisu-archive/go-plana/issues/47)) ([82abd85](https://github.com/arisu-archive/go-plana/commit/82abd85aefcf3a3743f848f2de24149f178b5fd9))
+
 ## [1.5.5](https://github.com/arisu-archive/go-plana/compare/v1.5.4...v1.5.5) (2026-12-13)
 
 
