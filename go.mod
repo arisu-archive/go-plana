@@ -5,9 +5,9 @@ go 1.25.0
 toolchain go1.26.2
 
 require (
-	github.com/arisu-archive/plana-flatbuffers v0.15.0
-	github.com/arisu-archive/plana-protos v1.6.0
-	github.com/arisu-archive/protocol-encoder-go/v2 v2.0.1
+	github.com/arisu-archive/plana-flatbuffers v0.21.0
+	github.com/arisu-archive/plana-protos v1.11.0
+	github.com/arisu-archive/protocol-encoder-go/v2 v2.8.0
 	github.com/google/uuid v1.6.0
 	github.com/onsi/ginkgo/v2 v2.32.1
 	github.com/onsi/gomega v1.42.1
