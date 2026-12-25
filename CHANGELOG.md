@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.7](https://github.com/arisu-archive/go-plana/compare/v1.5.6...v1.5.7) (2026-12-25)
+
+
+### Bug Fixes
+
+* **deps:** bump plana-flatbuffers to v0.21.0, plana-protos to v1.11.0, and protocol-encoder-go to v2.8.0 ([#51](https://github.com/arisu-archive/go-plana/issues/51)) ([fdefb19](https://github.com/arisu-archive/go-plana/commit/fdefb1912147a7b12073eea5a9668cd13972cf19))
+* update generated game defaults ([#49](https://github.com/arisu-archive/go-plana/issues/49)) ([cf3a3e4](https://github.com/arisu-archive/go-plana/commit/cf3a3e4902898593cd0ef37cd0bfbf958e0e8a4c))
+
 ## [1.5.6](https://github.com/arisu-archive/go-plana/compare/v1.5.5...v1.5.6) (2026-12-14)
 
 
