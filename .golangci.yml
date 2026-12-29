@@ -245,13 +245,13 @@ formatters:
         - alias
         - localmodule
     gofumpt:
-      module-path: github.com/arisu-archive/go-plana
+      module-path: github.com/arisu-archive/go-plana/v2
       extra:
         group-params: true
         clothe-returns: true
     goimports:
       local-prefixes:
-        - github.com/arisu-archive/go-plana
+        - github.com/arisu-archive/go-plana/v2
   exclusions:
     generated: lax
     paths:

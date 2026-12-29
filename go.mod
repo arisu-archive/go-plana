@@ -1,4 +1,4 @@
-module github.com/arisu-archive/go-plana
+module github.com/arisu-archive/go-plana/v2
 
 go 1.25.0
 

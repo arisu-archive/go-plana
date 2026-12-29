@@ -21,7 +21,7 @@ task lint GOLANGCI_LINT=golangci-lint
 ```
 
 `.vscode/settings.json` already configures `golangci-lint-v2` and `gopls`
-(`gofumpt` and local import grouping for `github.com/arisu-archive/go-plana`).
+(`gofumpt` and local import grouping for `github.com/arisu-archive/go-plana/v2`).
 
 ## Common tasks
 
