@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.2](https://github.com/arisu-archive/go-plana/compare/v2.0.1...v2.0.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* use the v2 module path for the Plana client and CLI ([#58](https://github.com/arisu-archive/go-plana/issues/58)) ([31b5b17](https://github.com/arisu-archive/go-plana/commit/31b5b178b04f906490e8c05f2849d8cbfb980a68))
+
 ## [2.0.1](https://github.com/arisu-archive/go-plana/compare/v2.0.0...v2.0.1) (2026-12-29)
 
 
