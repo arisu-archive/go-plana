@@ -32,7 +32,6 @@ task fmt                 # Format Go files (gci + gofumpt + goimports)
 task fmt:check           # Fail if any Go file is not formatted
 task lint                # Verify .golangci.yml and lint default + integration builds
 task vet                 # Run go vet (default + integration)
-task vet:cross           # Run go vet for Windows builds
 task test:race           # Run unit tests with -race and -shuffle=on
 task test:integration    # Run tests with -tags=integration under -race
 task test:cover          # Run race-enabled tests with atomic coverage profile
@@ -57,7 +56,7 @@ task vulncheck           # Run govulncheck against reachable packages (requires 
   `feat: add client option` or `fix(ci): pin workflow`). Merge and revert
   commits are accepted.
 - `pre-push` (parallel): full local CI gate (`build`, `fmt:check`, `vet`,
-  `vet:cross`, `lint`, `mod:check`, `hooks:check`, `editorconfig:check`,
+  `lint`, `mod:check`, `hooks:check`, `editorconfig:check`,
   `actions:lint`, `actions:pin:check`, `secrets:check`, `test:race`).
 - `post-merge` / `post-checkout`: runs `go mod download` whenever `go.mod` or
   `go.sum` changes. A new worktree skips it, and Go downloads modules on demand.
@@ -90,10 +89,9 @@ which is gitignored.
 7. Run `task ci` (plus `task test:cover` and `task vulncheck` when online)
    before opening a pull request targeting `master`.
 
-GitHub Actions CI runs `task ci` across Linux, macOS, and Windows (`checks`),
-runs `task vulncheck` on Linux (`vulncheck`), and runs `task test:cover` in the
-`verify` job to upload the atomic coverage report to Codecov once the matrix
-passes.
+GitHub Actions runs `task ci` (`checks`) and `task vulncheck` (`vulncheck`) in
+parallel on Ubuntu. Once `checks` passes, `verify` runs `task test:cover` and
+uploads the atomic coverage report to Codecov.
 
 To report a security vulnerability privately instead of opening a public issue
 or pull request, see [SECURITY.md](SECURITY.md).
