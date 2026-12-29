@@ -45,31 +45,34 @@ func (w FriendSearchRequestWrapper) Packet() *protos.RequestPacket {
 }
 
 type FriendSearchRequestBuilder struct {
-	service *FriendService
-	payload FriendSearchRequestWrapper
+	service     *FriendService
+	friendCode  string
+	levelOption flatdata.FriendSearchLevelOption
 }
 
 func (s *FriendService) Search() FriendSearchRequestBuilder {
 	return FriendSearchRequestBuilder{
 		service: s,
-		payload: FriendSearchRequestWrapper{
-			FriendSearchRequest: &protos.FriendSearchRequest{},
-		},
 	}
 }
 
 func (b FriendSearchRequestBuilder) ByCode(friendCode string) FriendSearchRequestBuilder {
-	b.payload.FriendCode = friendCode
+	b.friendCode = friendCode
 	return b
 }
 
 func (b FriendSearchRequestBuilder) WithLevelOption(option flatdata.FriendSearchLevelOption) FriendSearchRequestBuilder {
-	b.payload.LevelOption = option
+	b.levelOption = option
 	return b
 }
 
 func (b FriendSearchRequestBuilder) Execute(ctx context.Context, session *UserSession) (*protos.FriendSearchResponse, error) {
-	return b.service.submitSearch(ctx, session, b.payload)
+	return b.service.submitSearch(ctx, session, FriendSearchRequestWrapper{
+		FriendSearchRequest: &protos.FriendSearchRequest{
+			FriendCode:  b.friendCode,
+			LevelOption: b.levelOption,
+		},
+	})
 }
 
 func (s *FriendService) submitSearch(ctx context.Context, session *UserSession, w FriendSearchRequestWrapper) (*protos.FriendSearchResponse, error) {

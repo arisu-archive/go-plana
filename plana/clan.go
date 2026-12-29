@@ -19,35 +19,34 @@ func (w ClanSearchRequestWrapper) Packet() *protos.RequestPacket {
 }
 
 type ClanSearchRequestBuilder struct {
-	service *ClanService
-	payload ClanSearchRequestWrapper
+	service        *ClanService
+	searchString   string
+	clanJoinOption flatdata.ClanJoinOption
+	clanUniqueCode string
 }
 
 func (s *ClanService) Search() ClanSearchRequestBuilder {
 	return ClanSearchRequestBuilder{
 		service: s,
-		payload: ClanSearchRequestWrapper{
-			ClanSearchRequest: &protos.ClanSearchRequest{},
-		},
 	}
 }
 
 func (b ClanSearchRequestBuilder) ByName(name string) ClanSearchRequestBuilder {
 	// Mutually exclusive with ByCode
-	b.payload.ClanUniqueCode = ""
-	b.payload.SearchString = name
+	b.clanUniqueCode = ""
+	b.searchString = name
 	return b
 }
 
 func (b ClanSearchRequestBuilder) ByCode(code string) ClanSearchRequestBuilder {
 	// Mutually exclusive with ByName
-	b.payload.SearchString = ""
-	b.payload.ClanUniqueCode = code
+	b.searchString = ""
+	b.clanUniqueCode = code
 	return b
 }
 
 func (b ClanSearchRequestBuilder) WithJoinOption(option flatdata.ClanJoinOption) ClanSearchRequestBuilder {
-	b.payload.ClanJoinOption = option
+	b.clanJoinOption = option
 	return b
 }
 
@@ -55,7 +54,13 @@ func (b ClanSearchRequestBuilder) Execute(
 	ctx context.Context,
 	session *UserSession,
 ) (*protos.ClanSearchResponse, error) {
-	return b.service.submitSearch(ctx, session, b.payload)
+	return b.service.submitSearch(ctx, session, ClanSearchRequestWrapper{
+		ClanSearchRequest: &protos.ClanSearchRequest{
+			SearchString:   b.searchString,
+			ClanJoinOption: b.clanJoinOption,
+			ClanUniqueCode: b.clanUniqueCode,
+		},
+	})
 }
 
 func (s *ClanService) submitSearch(

@@ -22,8 +22,12 @@ func (w RaidOpponentListRequestWrapper) Packet() *protos.RequestPacket {
 var ErrRaidSearchType = errors.New("invalid raid opponent search type")
 
 type RaidOpponentListRequestBuilder struct {
-	service *RaidService
-	payload RaidOpponentListRequestWrapper
+	service    *RaidService
+	searchType flatdata.RankingSearchType
+	rank       int64
+	hasRank    bool
+	score      int64
+	hasScore   bool
 }
 
 type RaidOpponentListOption func(*protos.RaidOpponentListRequest)
@@ -32,30 +36,37 @@ func (b RaidOpponentListRequestBuilder) Search(
 	ctx context.Context,
 	session *UserSession,
 ) (*protos.RaidOpponentListResponse, error) {
-	return b.service.GetOpponents(ctx, session, b.payload)
+	req := &protos.RaidOpponentListRequest{
+		SearchType: b.searchType,
+	}
+	if b.hasRank {
+		rank := b.rank
+		req.Rank = &rank
+	}
+	if b.hasScore {
+		score := b.score
+		req.Score = &score
+	}
+	return b.service.GetOpponents(ctx, session, RaidOpponentListRequestWrapper{
+		RaidOpponentListRequest: req,
+	})
 }
 
 func (s *RaidService) WithOpponentRank(rank int64) RaidOpponentListRequestBuilder {
 	return RaidOpponentListRequestBuilder{
-		service: s,
-		payload: RaidOpponentListRequestWrapper{
-			RaidOpponentListRequest: &protos.RaidOpponentListRequest{
-				SearchType: flatdata.RankingSearchTypeRank,
-				Rank:       &rank,
-			},
-		},
+		service:    s,
+		searchType: flatdata.RankingSearchTypeRank,
+		rank:       rank,
+		hasRank:    true,
 	}
 }
 
 func (s *RaidService) WithOpponentScore(score int64) RaidOpponentListRequestBuilder {
 	return RaidOpponentListRequestBuilder{
-		service: s,
-		payload: RaidOpponentListRequestWrapper{
-			RaidOpponentListRequest: &protos.RaidOpponentListRequest{
-				SearchType: flatdata.RankingSearchTypeScore,
-				Score:      &score,
-			},
-		},
+		service:    s,
+		searchType: flatdata.RankingSearchTypeScore,
+		score:      score,
+		hasScore:   true,
 	}
 }
 

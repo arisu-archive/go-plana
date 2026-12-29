@@ -152,7 +152,8 @@ if err != nil {
 ```
 
 Clan searches can use either `ByName` or `ByCode`; setting one clears the
-other.
+other. Search builder methods return an updated copy without mutating the
+receiver, so chain calls or keep the returned value.
 
 ## 📚 Documentation
 
