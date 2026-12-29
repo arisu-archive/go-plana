@@ -14,6 +14,7 @@ linters:
     - errcheck
     - errname
     - errorlint
+    - exptostd
     - fatcontext
     - forbidigo
     - funlen
@@ -30,12 +31,14 @@ linters:
     - goprintffuncname
     - gosec
     - govet
+    - iface
     - ineffassign
     - intrange
     - loggercheck
     - makezero
     - mirror
     - misspell
+    - modernize
     - musttag
     - nakedret
     - nestif
@@ -51,6 +54,7 @@ linters:
     - promlinter
     - protogetter
     - reassign
+    - recvcheck
     - revive
     - rowserrcheck
     - sloglint
@@ -66,6 +70,7 @@ linters:
     - unparam
     - unused
     - usestdlibvars
+    - usetesting
     - wastedassign
     - whitespace
     - wrapcheck
@@ -75,11 +80,6 @@ linters:
       package-average: 10
     errcheck:
       check-type-assertions: true
-    exhaustive:
-      check:
-        - switch
-        - map
-      default-signifies-exhaustive: true
     exhaustruct:
       exclude:
         - ^net/http.Client$
@@ -246,7 +246,9 @@ formatters:
         - localmodule
     gofumpt:
       module-path: github.com/arisu-archive/go-plana
-      extra-rules: true
+      extra:
+        group-params: true
+        clothe-returns: true
     goimports:
       local-prefixes:
         - github.com/arisu-archive/go-plana

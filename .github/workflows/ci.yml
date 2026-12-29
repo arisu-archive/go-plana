@@ -7,26 +7,103 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TASK_VERSION: v3.55.0
+
+# Tool versions (golangci-lint, lefthook, govulncheck, actionlint, gitleaks,
+# editorconfig-checker, pinact) are pinned once in Taskfile.yml and invoked via
+# `go run ...@version` with the toolchain from go.mod so CI and local runs
+# cannot drift.
 jobs:
-  verify:
-    runs-on: ubuntu-latest
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-go@v7
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
-          cache-dependency-path: go.sum
-      - name: Lint
-        uses: golangci/golangci-lint-action@v9
+          cache: true
+
+      - name: Install Task
+        shell: bash
+        run: |
+          go install "github.com/go-task/task/v3/cmd/task@${TASK_VERSION}"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Run checks
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: task ci
+
+  vulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          version: v2.12.2
-          args: --timeout=5m
-      - name: Test
-        run: go test -race -covermode=atomic -coverprofile=coverage.out ./...
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install Task
+        shell: bash
+        run: |
+          go install "github.com/go-task/task/v3/cmd/task@${TASK_VERSION}"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Run vulnerability scan
+        run: task vulncheck
+
+  verify:
+    needs: checks
+    if: ${{ always() && !cancelled() && needs.checks.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Require matrix checks
+        if: needs.checks.result != 'success'
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+        run: |
+          echo "checks job finished with result: ${CHECKS_RESULT}" >&2
+          exit 1
+
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install Task
+        shell: bash
+        run: |
+          go install "github.com/go-task/task/v3/cmd/task@${TASK_VERSION}"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Run coverage
+        run: task test:cover
+
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           files: coverage.out
           disable_search: true

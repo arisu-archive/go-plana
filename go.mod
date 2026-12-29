@@ -2,7 +2,7 @@ module github.com/arisu-archive/go-plana
 
 go 1.25.0
 
-toolchain go1.26.2
+toolchain go1.27.5
 
 require (
 	github.com/arisu-archive/plana-flatbuffers v0.21.0

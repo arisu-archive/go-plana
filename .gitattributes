@@ -1,0 +1,18 @@
+# Automatically normalize line endings for text-based files.
+* text=auto
+
+# Keep source, config, and script files on LF across Windows, macOS, and Linux.
+.*         text eol=lf
+*.go       text eol=lf
+*.mod      text eol=lf
+*.sum      text eol=lf
+*.sh       text eol=lf
+*.yml      text eol=lf
+*.yaml     text eol=lf
+*.json     text eol=lf
+*.md       text eol=lf
+LICENSE    text eol=lf
+
+# Windows batch scripts require CRLF.
+*.bat      text eol=crlf
+*.cmd      text eol=crlf
