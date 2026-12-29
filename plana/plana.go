@@ -294,17 +294,26 @@ func (c *Client) initialize() *Client {
 }
 
 func (c *Client) Do(req *Request, packet any) (*Response, error) {
-	resp, err := c.bareDo(req)
+	httpResp, err := c.client.Do(req.Request)
+	if err != nil {
+		return nil, fmt.Errorf("request failed: %w", err)
+	}
+	defer httpResp.Body.Close()
+
+	bodyReader, decoderCloser, err := prepareResponseReader(req, httpResp)
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
+	if decoderCloser != nil {
+		defer decoderCloser.Close()
+	}
+
 	if req.SessionKey != nil {
 		req.SessionKey.RequestCount++
 	}
 
 	var responseData ResponseData
-	response, err := io.ReadAll(resp.Body)
+	response, err := io.ReadAll(bodyReader)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read response body: %w", err)
 	}
@@ -316,7 +325,7 @@ func (c *Client) Do(req *Request, packet any) (*Response, error) {
 		return nil, fmt.Errorf("failed to deserialize response data: %w", decErr)
 	}
 
-	// Handle error protocol
+	// Handle error protocol.
 	if responseData.Protocol == "Error" {
 		errPacket, err := c.handleErrorPacket(responseData)
 		if err != nil {
@@ -327,7 +336,7 @@ func (c *Client) Do(req *Request, packet any) (*Response, error) {
 	if err := c.handleResponsePacket(responseData, packet); err != nil {
 		return nil, err
 	}
-	return resp, nil
+	return &Response{Response: httpResp}, nil
 }
 
 func (c *Client) handleResponsePacket(responseData ResponseData, packet any) error {
@@ -358,44 +367,58 @@ func (c *Client) handleErrorPacket(responseData ResponseData) (*protos.ErrorPack
 	return errorPacket, nil
 }
 
-func (c *Client) bareDo(req *Request) (*Response, error) {
-	resp, err := c.client.Do(req.Request) //nolint:bodyclose // response body will be handled by caller
-	if err != nil {
-		return nil, fmt.Errorf("request failed: %w", err)
-	}
+func prepareResponseReader(req *Request, resp *http.Response) (io.Reader, io.Closer, error) {
+	var bodyReader io.Reader = resp.Body
+	var decoderCloser io.Closer
 
-	// Determine if gzip uncompression is needed
+	// Determine if gzip uncompression is needed.
 	if resp.Header.Get("Content-Encoding") == "gzip" {
-		gzgzipReader, err := gzip.NewReader(resp.Body)
+		gzipReader, err := gzip.NewReader(resp.Body)
 		if err != nil {
-			return nil, fmt.Errorf("failed to create gzip reader: %w", err)
+			return nil, nil, fmt.Errorf("failed to create gzip reader: %w", err)
 		}
-		resp.Body = io.NopCloser(gzgzipReader)
+		bodyReader = gzipReader
+		decoderCloser = gzipReader
 	}
 
-	// Determine if response should be decrypted based on session keys
-	// If we have server keys, we expect encrypted content that needs decryption
-	if req.SessionKey != nil && len(req.SessionKey.ServerKeyBundle.Key) > 0 && len(req.SessionKey.ServerKeyBundle.IV) > 0 {
-		// Decrypt the response
-		ciphertext, err := io.ReadAll(resp.Body)
-		if err != nil {
-			return nil, fmt.Errorf("response read failed: %w", err)
+	// Determine if response should be decrypted based on session keys.
+	// If we have server keys, we expect encrypted content that needs decryption.
+	if shouldDecryptResponse(req.SessionKey) {
+		if decoderCloser != nil {
+			defer decoderCloser.Close()
 		}
 
-		// Decode the response payload from base64 string and decrypt it.
-		decodedCiphertext, err := base64.StdEncoding.DecodeString(string(ciphertext))
+		decryptedData, err := decryptResponseBody(bodyReader, req.SessionKey)
 		if err != nil {
-			return nil, fmt.Errorf("response base64 decode failed: %w", err)
+			return nil, nil, err
 		}
-		decryptedData, err := decryptPayload(decodedCiphertext, req.SessionKey.ClientKeyBundle.Key, req.SessionKey.ClientKeyBundle.IV)
-		if err != nil {
-			return nil, fmt.Errorf("response decryption failed: %w", err)
-		}
-		// Replace response body with decrypted data
-		resp.Body = io.NopCloser(bytes.NewReader(decryptedData))
+		return bytes.NewReader(decryptedData), nil, nil
 	}
-	// If no server keys, treat response as plain JSON (no decryption needed)
-	return &Response{Response: resp}, nil
+
+	// If no server keys, treat response as plain JSON (no decryption needed).
+	return bodyReader, decoderCloser, nil
+}
+
+func shouldDecryptResponse(session *UserSession) bool {
+	return session != nil && len(session.ServerKeyBundle.Key) > 0 && len(session.ServerKeyBundle.IV) > 0
+}
+
+func decryptResponseBody(r io.Reader, session *UserSession) ([]byte, error) {
+	ciphertext, err := io.ReadAll(r)
+	if err != nil {
+		return nil, fmt.Errorf("response read failed: %w", err)
+	}
+
+	// Decode the response payload from base64 string and decrypt it.
+	decodedCiphertext, err := base64.StdEncoding.DecodeString(string(ciphertext))
+	if err != nil {
+		return nil, fmt.Errorf("response base64 decode failed: %w", err)
+	}
+	decryptedData, err := decryptPayload(decodedCiphertext, session.ClientKeyBundle.Key, session.ClientKeyBundle.IV)
+	if err != nil {
+		return nil, fmt.Errorf("response decryption failed: %w", err)
+	}
+	return decryptedData, nil
 }
 
 // newRequest creates a new API request. A relative URL can be provided in urlStr,
