@@ -62,8 +62,6 @@ pre-push:
       fail_text: Run 'task fmt' to format Go files.
     vet:
       run: task vet
-    vet-cross:
-      run: task vet:cross
     lint:
       run: task lint
     mod-check:

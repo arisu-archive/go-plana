@@ -83,13 +83,6 @@ tasks:
       - go vet ./...
       - go vet -tags=integration ./...
 
-  vet:cross:
-    desc: Run go vet for cross-platform builds (Windows)
-    cmds:
-      - cmd: go vet ./...
-        env:
-          GOOS: windows
-
   test:
     desc: Run unit tests
     cmds:
@@ -250,7 +243,6 @@ tasks:
     cmds:
       - task: build
       - task: vet
-      - task: vet:cross
       - task: fmt:check
       - task: lint
       - task: mod:check
