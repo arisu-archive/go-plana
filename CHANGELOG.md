@@ -1,5 +1,27 @@
 # Changelog
 
+## [2.0.0](https://github.com/arisu-archive/go-plana/compare/v1.5.7...v2.0.0) (2026-12-29)
+
+
+### ⚠ BREAKING CHANGES
+
+* **search:** Chain search builder calls or assign their return values. Discarding a return value leaves the builder unchanged. EliminateRaid.GetOpponents no longer writes to the caller’s payload.
+
+### Bug Fixes
+
+* **http:** close the original response body on every decode path ([ff40baf](https://github.com/arisu-archive/go-plana/commit/ff40baf5282c298e70ad7442cb1c6113aa7f8982))
+* **search:** isolate builder state and apply options before encoding ([3ba13bd](https://github.com/arisu-archive/go-plana/commit/3ba13bd9a292245f1b831a1f4a5365a23c3ea2fb))
+
+
+### Miscellaneous Chores
+
+* adopt go-foundation 0.2.0 for local checks and CI ([#53](https://github.com/arisu-archive/go-plana/issues/53)) ([692456c](https://github.com/arisu-archive/go-plana/commit/692456cde5143b59a48158f2ffa644a86f13d45f))
+
+
+### Continuous Integration
+
+* run checks on Ubuntu only and remove vet:cross ([#54](https://github.com/arisu-archive/go-plana/issues/54)) ([2f53ed8](https://github.com/arisu-archive/go-plana/commit/2f53ed80a17a7b1badfcc7445f299f0e7b63e64e))
+
 ## [1.5.7](https://github.com/arisu-archive/go-plana/compare/v1.5.6...v1.5.7) (2026-12-25)
 
 
