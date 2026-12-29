@@ -24,7 +24,7 @@
     "--fix",
   ],
   "gopls": {
-    "formatting.local": "github.com/arisu-archive/go-plana",
+    "formatting.local": "github.com/arisu-archive/go-plana/v2",
     "formatting.gofumpt": true
   }
 }

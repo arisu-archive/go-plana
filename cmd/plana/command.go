@@ -14,7 +14,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/arisu-archive/go-plana/plana"
+	"github.com/arisu-archive/go-plana/v2/plana"
 )
 
 const (

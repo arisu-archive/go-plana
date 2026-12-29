@@ -9,7 +9,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/arisu-archive/go-plana/plana"
+	"github.com/arisu-archive/go-plana/v2/plana"
 )
 
 var _ = Describe("CookieService", func() {

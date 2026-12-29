@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/arisu-archive/go-plana/plana"
+	"github.com/arisu-archive/go-plana/v2/plana"
 )
 
 const aes128KeySize = 16

@@ -2,7 +2,7 @@
 
 # 🎮 Plana Client
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/arisu-archive/go-plana.svg)](https://pkg.go.dev/github.com/arisu-archive/go-plana) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![CI](https://github.com/arisu-archive/go-plana/actions/workflows/ci.yml/badge.svg)](https://github.com/arisu-archive/go-plana/actions/workflows/ci.yml) [![Codecov](https://codecov.io/gh/arisu-archive/go-plana/graph/badge.svg)](https://codecov.io/gh/arisu-archive/go-plana)
+[![Go Reference](https://pkg.go.dev/badge/github.com/arisu-archive/go-plana/v2/plana.svg)](https://pkg.go.dev/github.com/arisu-archive/go-plana/v2/plana) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT) [![CI](https://github.com/arisu-archive/go-plana/actions/workflows/ci.yml/badge.svg)](https://github.com/arisu-archive/go-plana/actions/workflows/ci.yml) [![Codecov](https://codecov.io/gh/arisu-archive/go-plana/graph/badge.svg)](https://codecov.io/gh/arisu-archive/go-plana)
 
 **A Go client library for interacting with Blue Archive's Yostar game servers**
 
@@ -61,7 +61,13 @@ generated request and response types.
 ## 📦 Installation
 
 ```bash
-go get github.com/arisu-archive/go-plana
+go get github.com/arisu-archive/go-plana/v2/plana
+```
+
+To install the CLI, run
+
+```bash
+go install github.com/arisu-archive/go-plana/v2/cmd/plana@latest
 ```
 
 ### Requirements
@@ -158,7 +164,7 @@ receiver, so chain calls or keep the returned value.
 ## 📚 Documentation
 
 The complete exported API is available on
-[pkg.go.dev](https://pkg.go.dev/github.com/arisu-archive/go-plana/plana).
+[pkg.go.dev](https://pkg.go.dev/github.com/arisu-archive/go-plana/v2/plana).
 
 ### Available Services
 
