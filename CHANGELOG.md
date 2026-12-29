@@ -1,5 +1,17 @@
 # Changelog
 
+## [2.0.1](https://github.com/arisu-archive/go-plana/compare/v2.0.0...v2.0.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* update generated game defaults ([#55](https://github.com/arisu-archive/go-plana/issues/55)) ([24fdac8](https://github.com/arisu-archive/go-plana/commit/24fdac8d0d6e692e2135c11349a2a7fc0db3b855))
+
+
+### Continuous Integration
+
+* run checks automatically on bundle update PRs ([#56](https://github.com/arisu-archive/go-plana/issues/56)) ([076363a](https://github.com/arisu-archive/go-plana/commit/076363acde903156020689fa64741585ab0b9fac))
+
 ## [2.0.0](https://github.com/arisu-archive/go-plana/compare/v1.5.7...v2.0.0) (2026-12-29)
 
 
