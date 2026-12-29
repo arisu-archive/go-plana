@@ -18,13 +18,13 @@ jobs:
     name: Update Bundle Version
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
           go-version-file: go.mod
 
@@ -37,10 +37,12 @@ jobs:
           go test ./...
 
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v5
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "fix: update generated game defaults"
+          committer: "GitHub <noreply@github.com>"
+          author: "${{ github.actor }} <${{ github.actor }}@users.noreply.github.com>"
           branch: update-game-defaults
           title: "fix: update generated game defaults"
           body: |

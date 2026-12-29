@@ -66,7 +66,7 @@ go get github.com/arisu-archive/go-plana
 
 ### Requirements
 
-- Go 1.25 or newer. The module currently selects the Go 1.26.2 toolchain.
+- Go 1.25 or newer. The module currently selects the Go 1.27.5 toolchain.
 - The protocol RSA public key for pre-session requests that require encryption.
 - Valid Yostar credentials and session material for authenticated operations.
 
@@ -305,18 +305,24 @@ go-plana/
 
 ## 🧪 Testing
 
-The project uses Ginkgo and Gomega. Run the same lint and race-enabled test
-checks enforced by CI:
+The `plana` package uses Ginkgo and Gomega, and `internal/cmd/generate-defaults`
+uses Go's standard `testing` package. Install [Task](https://taskfile.dev/) to
+run the same pinned checks enforced by CI (all other tools are pinned in
+`Taskfile.yml` and invoked via `go run` using the toolchain declared in
+`go.mod`):
 
 ```bash
-# Run lint checks
-golangci-lint run --timeout=5m ./...
+# Run the full local CI verification suite
+task ci
 
-# Run tests with the race detector
-go test -race ./...
+# Run unit tests with the race detector and shuffled test order
+task test:race
 
-# Run tests with the CI coverage profile
-go test -race -covermode=atomic -coverprofile=coverage.out ./...
+# Run tests with the CI atomic coverage profile
+task test:cover
+
+# Run vulnerability checks against reachable packages (requires network)
+task vulncheck
 
 # Run the Plana package verbosely
 go test -race -v ./plana
@@ -325,7 +331,9 @@ go test -race -v ./plana
 ## 🤝 Contributing
 
 Contributions are welcome. For substantial changes, open an issue first so the
-approach can be discussed.
+approach can be discussed. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full
+development setup, Git hooks, and pull request workflow, and
+[SECURITY.md](SECURITY.md) for private vulnerability reporting.
 
 1. Clone the repository:
 
@@ -334,10 +342,11 @@ approach can be discussed.
    cd go-plana
    ```
 
-2. Download dependencies:
+2. Inspect active tools and install the repository Git hooks:
 
    ```bash
-   go mod download
+   task doctor
+   task hooks:install
    ```
 
 3. Make the change and add or update tests.
@@ -345,13 +354,12 @@ approach can be discussed.
 4. Run the same verification used by CI:
 
    ```bash
-   golangci-lint run --timeout=5m ./...
-   go test -race -covermode=atomic -coverprofile=coverage.out ./...
+   task ci
+   task test:cover
    ```
 
-Please follow idiomatic Go style, document public API changes, and ensure the
-lint and test checks pass before opening a pull request. Conventional commit
-messages are encouraged.
+Please follow idiomatic Go style, document public API changes, use Conventional
+Commits, and ensure all checks pass before opening a pull request.
 
 ## ⚠️ Disclaimer
 
@@ -374,6 +382,7 @@ Plana Client is available under the [MIT License](LICENSE).
 
 - 🐛 Issues: [GitHub Issues](https://github.com/arisu-archive/go-plana/issues)
 - 💬 Discussions: [GitHub Discussions](https://github.com/arisu-archive/go-plana/discussions)
+- 🔒 Security: [Security Policy](SECURITY.md)
 - ⭐ Star this repository if you find it useful.
 
 ---
