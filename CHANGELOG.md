@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.4](https://github.com/arisu-archive/go-plana/compare/v2.0.3...v2.0.4) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** bump plana-flatbuffers to v0.22.0, plana-protos to v1.12.0, and protocol-encoder-go to v2.10.0 ([#62](https://github.com/arisu-archive/go-plana/issues/62)) ([48a88cd](https://github.com/arisu-archive/go-plana/commit/48a88cd2d8d7678721d0612154c13d927974401a))
+
 ## [2.0.3](https://github.com/arisu-archive/go-plana/compare/v2.0.2...v2.0.3) (2026-12-29)
 
 
