@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.5](https://github.com/arisu-archive/go-plana/compare/v2.0.4...v2.0.5) (2026-12-30)
+
+
+### Bug Fixes
+
+* **release:** attach linux-amd64 binary to releases ([#64](https://github.com/arisu-archive/go-plana/issues/64)) ([0a28ea3](https://github.com/arisu-archive/go-plana/commit/0a28ea3294cb7e03f31b510f52ef7a34d8c3bcc3))
+
 ## [2.0.4](https://github.com/arisu-archive/go-plana/compare/v2.0.3...v2.0.4) (2026-12-30)
 
 
