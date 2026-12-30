@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.6](https://github.com/arisu-archive/go-plana/compare/v2.0.5...v2.0.6) (2026-12-30)
+
+
+### Miscellaneous Chores
+
+* **release:** enable force-tag-creation for draft releases ([#67](https://github.com/arisu-archive/go-plana/issues/67)) ([f50cf95](https://github.com/arisu-archive/go-plana/commit/f50cf95ba478ab935acf2a662713e796881e806e))
+
 ## [2.0.5](https://github.com/arisu-archive/go-plana/compare/v2.0.4...v2.0.5) (2026-12-30)
 
 
